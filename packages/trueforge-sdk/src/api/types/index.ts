@@ -271,6 +271,7 @@ export * from "./ToolCallRef.js";
 export * from "./ToolInfo.js";
 export * from "./ToolResponseEvent.js";
 export * from "./ToolResponseRequiredEvent.js";
+export * from "./TrueForgeSystemToolInfo.js";
 export * from "./TrueFoundryMcpServerManifest.js";
 export * from "./TrueFoundryModelProvider.js";
 export * from "./TrueFoundryRegistrySkill.js";
