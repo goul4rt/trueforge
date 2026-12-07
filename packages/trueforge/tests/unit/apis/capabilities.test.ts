@@ -220,6 +220,7 @@ describe('capabilities routers', () => {
       data: {
         sandbox: {
           enabled: false,
+          reason: 'No sandbox provider is configured, and no sandbox environment is ready.',
           environments: { enabled: true },
         },
         skill: {
@@ -619,7 +620,11 @@ describe('capabilities routers', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       data: {
-        sandbox: { enabled: false, environments: { enabled: true } },
+        sandbox: {
+          enabled: false,
+          reason: 'The sandbox image is still being prepared — retry shortly.',
+          environments: { enabled: true },
+        },
         skill: {
           enabled: false,
           reason: 'Skills run in a sandbox whose image is still being prepared — retry shortly.',
@@ -637,7 +642,11 @@ describe('capabilities routers', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       data: {
-        sandbox: { enabled: false, environments: { enabled: true } },
+        sandbox: {
+          enabled: false,
+          reason: 'No sandbox provider is configured, and no sandbox environment is ready.',
+          environments: { enabled: true },
+        },
         skill: { enabled: false, reason: 'Skills run in a sandbox, which is not configured.' },
       },
     });
@@ -822,6 +831,7 @@ describe('capabilities routers', () => {
         data: {
           sandbox: {
             enabled: false,
+            reason: 'No sandbox provider is configured, and no sandbox environment is ready.',
             environments: { enabled: true },
           },
           skill: {
@@ -845,6 +855,7 @@ describe('capabilities routers', () => {
         data: {
           sandbox: {
             enabled: false,
+            reason: 'No sandbox provider is configured, and no sandbox environment is ready.',
             environments: { enabled: true },
           },
           skill: {

@@ -41,6 +41,17 @@ function skillDisabledReason(status: SandboxEnvironmentVersionStatus | undefined
 }
 
 /**
+ * Why the sandbox is unavailable, keyed off the default sandbox environment status.
+ * `pending` is transient (retry); everything else (missing / failed) reads as not configured.
+ */
+function sandboxDisabledReason(status: SandboxEnvironmentVersionStatus | undefined): string {
+  if (status === 'pending') {
+    return 'The sandbox image is still being prepared — retry shortly.';
+  }
+  return 'No sandbox provider is configured, and no sandbox environment is ready.';
+}
+
+/**
  * Settings sections the caller may open.
  *
  * Catalog sections need a deployment that owns its own catalogs; the tenant switches
@@ -146,12 +157,11 @@ export function createCapabilitiesRouter<TTransaction>(deps: {
       (await deps.sandboxEnvironmentStore.hasUsableEnvironment({ tenant_id: requestContext.tenant_id }));
     // Only read the default row on the disabled path, where its status turns "not configured"
     // into the more useful "still being prepared".
-    const skillDisabled = sandboxEnabled
+    const defaultEnvironmentStatus = sandboxEnabled
       ? undefined
-      : skillDisabledReason(
-          (await deps.sandboxEnvironmentStore.getDefaultEnvironment({ tenant_id: requestContext.tenant_id }))?.version
-            .status,
-        );
+      : (await deps.sandboxEnvironmentStore.getDefaultEnvironment({ tenant_id: requestContext.tenant_id }))?.version
+          .status;
+    const skillDisabled = sandboxEnabled ? undefined : skillDisabledReason(defaultEnvironmentStatus);
     const [hasProvider, tenantAllowsWebSearch, tenantAllowsMemory, hasMemoryProvider, auto] = await Promise.all([
       hasConfiguredWebSearchProvider({
         tenant_id: requestContext.tenant_id,
@@ -206,6 +216,7 @@ export function createCapabilitiesRouter<TTransaction>(deps: {
         data: {
           sandbox: {
             enabled: sandboxEnabled,
+            ...(!sandboxEnabled && { reason: sandboxDisabledReason(defaultEnvironmentStatus) }),
             environments: { enabled: sandboxEnvironmentsEnabled() },
           },
           skill: skillDisabled === undefined ? { enabled: true } : { enabled: false, reason: skillDisabled },
